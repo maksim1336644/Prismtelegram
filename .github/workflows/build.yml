@@ -25,7 +25,7 @@ jobs:
           gradle-version: '8.9'
       - name: Install Android tools
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build gperf libssl-dev zlib1g-dev
       - name: Build OpenSSL for Android
@@ -64,3 +64,6 @@ jobs:
           name: Prism-Android-APK
           path: prism-src/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+
+
