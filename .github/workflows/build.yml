@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -62,13 +62,21 @@ jobs:
           EXIT=$?
           tail -n 200 gradle-build.log
           exit $EXIT
-      - name: Upload build log
+      - name: Publish build log
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Prism-Build-Log
-          path: gradle-build.log
-          if-no-files-found: ignore
+        run: |
+          if [ -f gradle-build.log ]; then
+            cp gradle-build.log build-log.txt
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git config user.name "github-actions[bot]"
+            git checkout -b build-logs 2>/dev/null || git checkout build-logs
+            git add build-log.txt
+            git commit -m "Build log for run ${GITHUB_RUN_ID}" --allow-empty || true
+            git push --force-with-lease origin build-logs
+            echo "Build log committed to build-logs branch."
+          else
+            echo "gradle-build.log not found; nothing to publish."
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Prism-Android-APK
