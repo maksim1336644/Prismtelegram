@@ -69,10 +69,11 @@ jobs:
             cp gradle-build.log build-log.txt
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git config user.name "github-actions[bot]"
-            git checkout -b build-logs 2>/dev/null || git checkout build-logs
+            git fetch origin build-logs 2>/dev/null || true
+            git checkout -B build-logs
             git add build-log.txt
             git commit -m "Build log for run ${GITHUB_RUN_ID}" --allow-empty || true
-            git push --force-with-lease origin build-logs
+            git push --force origin build-logs
             echo "Build log committed to build-logs branch."
           else
             echo "gradle-build.log not found; nothing to publish."
