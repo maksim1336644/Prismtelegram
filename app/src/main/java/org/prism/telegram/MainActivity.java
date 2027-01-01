@@ -279,7 +279,7 @@ public class MainActivity extends Activity {
                     "system_version", android.os.Build.VERSION.RELEASE, "application_version", "Prism 0.2"
                 ), this::showError);
                 break;
-            case "authorizationStateWaitPhoneNumber": authForm("Телефон", "Номер с кодом страны", "setAuthenticationPhoneNumber", "phone_number", false); break;
+            case "authorizationStateWaitPhoneNumber": authForm("Ваш номер", "+7 900 000 00 00", "setAuthenticationPhoneNumber", "phone_number", false); break;
             case "authorizationStateWaitCode": authForm("Код входа", "Код Telegram", "checkAuthenticationCode", "code", false); break;
             case "authorizationStateWaitPassword": authForm("Двухэтапная защита", "Пароль", "checkAuthenticationPassword", "password", true); break;
             case "authorizationStateReady":
@@ -308,11 +308,25 @@ public class MainActivity extends Activity {
 
     private void authForm(String title, String hint, String method, String key, boolean secret) {
         page("auth", title);
-        EditText input = field(body, hint, secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_CLASS_TEXT);
+        boolean phone = method.equals("setAuthenticationPhoneNumber");
+        if (phone) body.addView(label("Введите номер Telegram с кодом страны. Проверьте сообщения Telegram на других устройствах.", 16));
+        EditText input = field(body, hint, phone ? InputType.TYPE_CLASS_PHONE :
+            secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_CLASS_TEXT);
+        input.setSaveEnabled(false);
         button(body, "Далее", () -> {
-            JSONObject o = obj(method, key, input.getText().toString().trim());
-            if (method.equals("setAuthenticationPhoneNumber")) {
-                try { o.put("settings", obj("phoneNumberAuthenticationSettings")); } catch (JSONException ignored) { }
+            String value = input.getText().toString();
+            if (!secret) value = value.trim();
+            if (phone) {
+                value = value.replaceAll("[ () -]", "");
+                if (!value.startsWith("+")) value = "+" + value;
+                if (!value.matches("[+][1-9][0-9]{3,14}")) {
+                    status.setText("Проверьте номер и код страны."); return;
+                }
+            }
+            if (value.isEmpty()) { status.setText("Заполните поле."); return; }
+            JSONObject o = obj(method, key, value);
+            if (phone) {
+                try { o.put("settings", obj("phoneNumberAuthenticationSettings")); } catch (JSONException ignored) {}
             }
             request(o, this::showError);
         });
