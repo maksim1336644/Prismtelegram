@@ -57,7 +57,18 @@ jobs:
           mkdir -p app/src/main/jniLibs/arm64-v8a
           cp "$RUNNER_TEMP/td-android/libtdjson.so" app/src/main/jniLibs/arm64-v8a/
       - name: Assemble APK
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          gradle :app:assembleDebug --stacktrace > "$RUNNER_TEMP/gradle.log" 2>&1
+          EXIT=$?
+          tail -n 200 "$RUNNER_TEMP/gradle.log"
+          exit $EXIT
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prism-Build-Log
+          path: $RUNNER_TEMP/gradle.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: Prism-Android-APK
