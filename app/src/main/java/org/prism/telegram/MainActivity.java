@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
     private EditText field(LinearLayout parent, String hint, int type) {
         EditText e = new EditText(this);
         e.setHint(hint); e.setHintTextColor(0xff8891a5); e.setTextColor(ink);
-        if ((type & InputType.TYPE_TEXT_VARIATION_MULTI_LINE) == 0) e.setSingleLine(true);
+        if ((type & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) e.setSingleLine(true);
         e.setInputType(type);
         e.setBackground(fieldBg());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(44));
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
 
     private GradientDrawable bubbleBg(int color, float radius) {
         GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(dp(radius));
+        d.setCornerRadius(radius * getResources().getDisplayMetrics().density);
         d.setColor(color);
         return d;
     }
@@ -480,7 +480,7 @@ public class MainActivity extends Activity {
         messageList = new LinearLayout(this);
         messageList.setOrientation(LinearLayout.VERTICAL);
         chatScroll.addView(messageList);
-        EditText input = field(body, "Сообщение (**жирный**, *курсив*, `код`)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_MULTI_LINE);
+        EditText input = field(body, "Сообщение (**жирный**, *курсив*, `код`)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         input.setMinLines(1); input.setMaxLines(4); input.setGravity(Gravity.TOP);
         button(body, "Отправить", () -> {
             String s = input.getText().toString().trim();
