@@ -13,6 +13,7 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
+import android.text.style.UnderlineSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -418,7 +419,7 @@ public class MainActivity extends Activity {
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.setGravity(Gravity.CENTER_HORIZANTAL | Gravity.BOTTOM);
+        right.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
         right.setLayoutParams(new LinearLayout.LayoutParams(-2, -1));
         TextView time = label(listTime(date), 12);
         time.setTextColor(muted);
@@ -431,7 +432,7 @@ public class MainActivity extends Activity {
             badge.setPadding(dp(7), dp(2), dp(7), dp(2));
             badge.setBackground(bubbleBg(accent, 12));
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -1);
-            bp.setMarginTop(dp(6));
+            bp.topMargin = dp(6);
             right.addView(badge, bp);
         }
         row.addView(right);
@@ -540,7 +541,7 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    private TextView messageRow(JSONObject m) {
+    private LinearLayout messageRow(JSONObject m) {
         JSONObject c = m.optJSONObject("content");
         boolean out = isOutgoing(m);
         String text = "";
@@ -598,7 +599,7 @@ public class MainActivity extends Activity {
             switch (type) {
                 case "bold": sb.setSpan(new StyleSpan(Typeface.BOLD), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
                 case "italic": sb.setSpan(new StyleSpan(Typeface.ITALIC), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
-                case "underline": sb.setSpan(new StyleSpan(Typeface.UNDERLINE), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
+                case "underline": sb.setSpan(new UnderlineSpan(), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
                 case "bold_italic":
                     sb.setSpan(new StyleSpan(Typeface.BOLD_ITALIC), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     break;
@@ -607,7 +608,7 @@ public class MainActivity extends Activity {
                     break;
                 case "link":
                     sb.setSpan(new ForegroundColorSpan(accent), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    sb.setSpan(new StyleSpan(Typeface.UNDERLINE), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    sb.setSpan(new UnderlineSpan(), off, off + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     break;
             }
         }
